@@ -7,18 +7,40 @@ Example consumer repo: [terraform-aws-three-tier-architecture-example](https://g
 
 ## Architecture
 
-```
-Internet
-   │
-┌──▼───────────── public subnets ─────────────┐
-│  Application Load Balancer  (+ NAT gateways)│
-└──┬──────────────────────────────────────────┘
-┌──▼───────────── private app subnets ────────┐
-│  Auto Scaling Group (EC2, AL2023, SSM)      │
-└──┬──────────────────────────────────────────┘
-┌──▼───────────── private db subnets ─────────┐
-│  RDS (encrypted, no internet route)         │
-└─────────────────────────────────────────────┘
+```mermaid
+flowchart TB
+    user([Internet users])
+
+    subgraph vpc["VPC (module: vpc)"]
+        direction TB
+        igw[Internet Gateway]
+
+        subgraph pub["Public subnets, 2 AZs"]
+            alb["Application Load Balancer<br/>(module: alb)"]
+            nat["NAT Gateway"]
+        end
+
+        subgraph app["Private app subnets, 2 AZs"]
+            asg["Auto Scaling Group, EC2 + SSM<br/>(module: compute)"]
+        end
+
+        subgraph db["Private DB subnets, 2 AZs (no internet route)"]
+            rds[("RDS, encrypted<br/>(module: rds)")]
+        end
+    end
+
+    secrets[/"Secrets Manager<br/>DB master password"/]
+
+    user -->|"HTTP/HTTPS"| igw --> alb
+    alb -->|"app port"| asg
+    asg -->|"DB port"| rds
+    asg -.->|"outbound via"| nat -.-> igw
+    rds -.-> secrets
+
+    sg["module: security-groups<br/>ALB SG → App SG → DB SG"]
+    sg -.- alb
+    sg -.- asg
+    sg -.- rds
 ```
 
 ## Modules
