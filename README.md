@@ -3,7 +3,7 @@
 Reusable, production-minded **Terraform modules for a 3-tier architecture on AWS**
 (web/ALB tier, application tier, database tier). Use them from any root configuration via a Git source.
 
-Example consumer repo: [terraform-aws-three-tier-architecture-example](https://github.com/YOUR_GITHUB_USER/terraform-aws-three-tier-architecture-example)
+Example consumer repo: [terraform-aws-three-tier-architecture-example](https://github.com/reynaldiekoz98/terraform-aws-three-tier-architecture-example)
 
 ## Architecture
 
@@ -57,7 +57,7 @@ flowchart TB
 
 ```hcl
 module "vpc" {
-  source = "git::https://github.com/YOUR_GITHUB_USER/terraform-aws-three-tier-architecture-modules.git//modules/vpc?ref=v1.0.0"
+  source = "git::https://github.com/reynaldiekoz98/terraform-aws-three-tier-architecture-modules.git//modules/vpc?ref=v1.0.0"
 
   name                = "demo"
   azs                 = ["ap-southeast-2a", "ap-southeast-2b"]
